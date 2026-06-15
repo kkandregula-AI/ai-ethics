@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>AI Ethics, Bias &amp; Hallucination · AI Education Series Ep 07</title>
+<meta name="description" content="AI Ethics, Bias & Hallucination — fairness, bias detection, hallucination, responsible AI, with interactive demos"/>
+<meta name="theme-color" content="#0a0a0f"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="AI Ethics"/>
+<link rel="manifest" id="manifest-link"/>
+<link rel="apple-touch-icon" id="apple-icon"/>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --bg:#0a0a0f;--bg2:#0f0f18;--card:#12121c;
+  --border:#22222e;--border2:#2e2e3e;
+  --teal:#2dd4bf;--cyan:#22d3ee;--green:#4ade80;
+  --gold:#f4b942;--amber:#fbbf24;--pink:#f472b6;--orange:#fb923c;--red:#f87171;--blue:#60a5fa;--violet:#a78bfa;
+  --text:#e8e6f0;--muted:#807a96;--muted2:#403a560;
+  --free:#4ade80;--ai:#f4b942;
+  --font-d:'Cinzel',serif;--font-b:'DM Sans',sans-serif;--font-m:'DM Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:var(--font-b);min-height:100vh;overflow-x:hidden;padding-bottom:118px;font-size:15px;line-height:1.5}
+body::before{content:'';position:fixed;inset:0;background-image:radial-gradient(circle,rgba(45,212,191,.04) 1px,transparent 1px);background-size:32px 32px;pointer-events:none;z-index:0}
+.orb{position:fixed;border-radius:50%;pointer-events:none;z-index:0;filter:blur(110px);opacity:.12}
+.o1{width:480px;height:480px;background:radial-gradient(var(--teal),transparent);top:-140px;left:-100px}
+.o2{width:340px;height:340px;background:radial-gradient(var(--violet),transparent);bottom:25%;right:-90px}
+.o3{width:200px;height:200px;background:radial-gradient(var(--gold),transparent);bottom:8%;left:18%}
+#stars{position:fixed;inset:0;pointer-events:none;z-index:0}
+.star{position:absolute;border-radius:50%;background:#fff;animation:tw var(--d,3s) ease-in-out infinite}
+@keyframes tw{0%,100%{opacity:.06}50%{opacity:.5}}
+#prog{position:fixed;top:0;left:0;height:3px;background:linear-gradient(90deg,var(--teal),var(--cyan),var(--violet));z-index:300;transition:width .15s}
+
+header{position:sticky;top:0;z-index:200;background:rgba(10,10,15,.94);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);padding:11px 16px;display:flex;align-items:center;justify-content:space-between}
+.badge{font-family:var(--font-d);font-size:.6rem;letter-spacing:.16em;color:var(--teal);background:rgba(45,212,191,.09);border:1px solid rgba(45,212,191,.28);padding:5px 12px;border-radius:20px;display:flex;align-items:center;gap:6px}
+.bdot{width:6px;height:6px;background:var(--teal);border-radius:50%;animation:pulse 2s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:.35;transform:scale(.85)}50%{opacity:1;transform:scale(1.1)}}
+.ep{font-size:.6rem;font-family:var(--font-d);color:var(--gold);background:rgba(244,185,66,.1);border:1px solid rgba(244,185,66,.25);padding:4px 10px;border-radius:10px;letter-spacing:.08em}
+
+.hero{position:relative;z-index:1;text-align:center;padding:40px 18px 22px}
+.hero-ep{display:inline-flex;align-items:center;gap:8px;font-size:.66rem;letter-spacing:.16em;color:var(--teal);text-transform:uppercase;background:rgba(45,212,191,.08);border:1px solid rgba(45,212,191,.22);padding:6px 16px;border-radius:20px;margin-bottom:16px}
+.hero h1{font-family:var(--font-d);font-size:clamp(1.4rem,5.6vw,2.4rem);line-height:1.1;margin-bottom:13px}
+.a1{color:var(--teal)}.a2{color:var(--gold)}.a3{color:var(--pink)}
+.hero-sub{color:#b8b4cc;font-size:.92rem;max-width:440px;margin:0 auto 22px;line-height:1.8}
+.legend{display:flex;gap:9px;justify-content:center;flex-wrap:wrap;margin-bottom:6px}
+.leg{display:inline-flex;align-items:center;gap:7px;font-size:.7rem;font-weight:600;padding:6px 14px;border-radius:20px;border:1.5px solid}
+.leg-free{color:var(--free);border-color:rgba(74,222,128,.4);background:rgba(74,222,128,.08)}
+.leg-ai{color:var(--ai);border-color:rgba(244,185,66,.4);background:rgba(244,185,66,.08)}
+.leg .dot{width:8px;height:8px;border-radius:50%}
+.leg-free .dot{background:var(--free)}
+.leg-ai .dot{background:var(--ai)}
+
+.scenario{position:relative;z-index:1;margin:14px 14px}
+.sc-query{background:linear-gradient(135deg,rgba(45,212,191,.1),rgba(167,139,250,.05));border:1px solid rgba(45,212,191,.38);border-radius:14px;padding:15px 16px;margin-bottom:11px;position:relative}
+.sc-dot{position:absolute;top:14px;right:14px;width:8px;height:8px;border-radius:50%;background:var(--teal);animation:pulse 1.5s ease-in-out infinite}
+
+.tabs{position:sticky;top:53px;z-index:150;background:rgba(10,10,15,.95);backdrop-filter:blur(20px);display:flex;gap:8px;overflow-x:auto;padding:8px 14px 10px;scrollbar-width:none;border-bottom:1px solid var(--border)}
+.tabs::-webkit-scrollbar{display:none}
+.tab{background:var(--card);border:1.5px solid var(--border);border-radius:12px;padding:9px 12px;cursor:pointer;transition:all .2s;min-width:88px;text-align:center;flex-shrink:0;position:relative}
+.tab:hover{border-color:var(--teal)}
+.tab.tfree.active{border-color:var(--free);background:rgba(74,222,128,.08)}
+.tab.tai.active{border-color:var(--ai);background:rgba(244,185,66,.08)}
+.tab.visited::after{content:'✓';position:absolute;top:4px;right:6px;font-size:.55rem;color:var(--green)}
+.tab .ti{font-size:1.3rem;margin-bottom:3px}
+.tab .tn{font-size:.62rem;font-weight:600;color:var(--text);line-height:1.3}
+.tab .tt{font-size:.5rem;margin-top:3px;padding:1px 6px;border-radius:6px;display:inline-block;font-weight:700;letter-spacing:.04em}
+.tab .tt-free{background:rgba(74,222,128,.14);color:var(--free)}
+.tab .tt-ai{background:rgba(244,185,66,.14);color:var(--ai)}
+
+.content{position:relative;z-index:1;padding:14px 14px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:18px;margin-bottom:13px;animation:fu .35s ease}
+@keyframes fu{from{opacity:0;transform:translateY(13px)}to{opacity:1;transform:none}}
+.mode-banner{display:flex;align-items:center;gap:10px;padding:11px 14px;border-radius:13px;margin-bottom:14px}
+.mode-free{background:rgba(74,222,128,.07);border:1.5px solid rgba(74,222,128,.3)}
+.mode-ai{background:rgba(244,185,66,.07);border:1.5px solid rgba(244,185,66,.3)}
+.mode-ico{font-size:1.3rem;flex-shrink:0}
+.mode-ttl{font-size:.72rem;font-weight:700;font-family:var(--font-d);letter-spacing:.05em}
+.mode-sub{font-size:.66rem;color:var(--muted);margin-top:1px}
+.mode-tag{margin-left:auto;font-size:.58rem;font-weight:700;padding:4px 11px;border-radius:11px;flex-shrink:0}
+
+.card-title{font-family:var(--font-d);font-size:1.1rem;color:var(--teal);margin-bottom:8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;line-height:1.25}
+.pill{font-size:.6rem;font-family:var(--font-b);padding:3px 9px;border-radius:10px}
+.pill-t{background:rgba(45,212,191,.12);border:1px solid rgba(45,212,191,.3);color:var(--teal)}
+.pill-c{background:rgba(34,211,238,.1);border:1px solid rgba(34,211,238,.3);color:var(--cyan)}
+.pill-g{background:rgba(74,222,128,.1);border:1px solid rgba(74,222,128,.3);color:var(--green)}
+.pill-p{background:rgba(244,114,182,.1);border:1px solid rgba(244,114,182,.3);color:var(--pink)}
+.pill-r{background:rgba(248,113,113,.1);border:1px solid rgba(248,113,113,.3);color:var(--red)}
+.pill-gold{background:rgba(244,185,66,.1);border:1px solid rgba(244,185,66,.3);color:var(--gold)}
+.card-desc{color:#bdb8d0;font-size:.86rem;line-height:1.85;margin-bottom:15px}
+
+.cbox{background:#08080d;border:1px solid rgba(45,212,191,.2);border-radius:13px;padding:14px;margin-bottom:14px}
+.clabel{font-size:.6rem;letter-spacing:.13em;color:var(--teal);font-family:var(--font-d);margin-bottom:9px}
+.cbody{font-family:var(--font-m);font-size:.74rem;color:#cde9e4;line-height:1.9;overflow-x:auto;white-space:pre}
+.cbody .sym{color:var(--gold)}.cbody .kw{color:var(--cyan)}.cbody .cmt{color:var(--muted);font-style:italic}.cbody .num{color:var(--orange)}.cbody .red{color:var(--red)}.cbody .grn{color:var(--green)}
+
+.slabel{font-size:.6rem;letter-spacing:.13em;color:var(--green);font-family:var(--font-d);margin-bottom:11px}
+.step{display:flex;gap:11px;margin-bottom:13px;align-items:flex-start}
+.sn{width:26px;height:26px;border-radius:50%;background:rgba(74,222,128,.1);border:1.5px solid var(--green);color:var(--green);font-size:.64rem;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px}
+.sb{flex:1}
+.sb .st{font-size:.82rem;font-weight:600;color:var(--text);margin-bottom:3px}
+.sb .sd{font-size:.74rem;color:var(--muted);line-height:1.65}
+
+.tlabel{font-size:.6rem;letter-spacing:.13em;color:var(--gold);font-family:var(--font-d);margin-bottom:8px;display:flex;align-items:center;justify-content:space-between}
+.dlbtn{background:rgba(244,185,66,.1);border:1px solid rgba(244,185,66,.3);color:var(--gold);padding:4px 12px;border-radius:8px;font-size:.6rem;cursor:pointer;font-family:var(--font-b);transition:all .2s}
+.dlbtn:hover{background:rgba(244,185,66,.22)}
+.twrap{overflow-x:auto;border-radius:11px;border:1px solid var(--border)}
+table{width:100%;border-collapse:collapse;font-size:.72rem;font-family:var(--font-m)}
+th{background:#08080d;color:var(--cyan);padding:9px 11px;text-align:left;font-size:.62rem;letter-spacing:.05em;border-bottom:1px solid var(--border)}
+td{padding:8px 11px;border-bottom:1px solid rgba(34,34,46,.5);color:var(--text)}
+tr:last-child td{border-bottom:none}
+tr:nth-child(even) td{background:rgba(255,255,255,.016)}
+td.hl{color:var(--teal);font-weight:500}
+td.ok{color:var(--green)} td.warn{color:var(--orange)} td.bad{color:var(--red)}
+
+.rbox{background:linear-gradient(135deg,rgba(45,212,191,.07),rgba(167,139,250,.04));border:1px solid rgba(45,212,191,.28);border-radius:13px;padding:14px;margin-top:13px}
+.rlbl{font-size:.6rem;letter-spacing:.13em;color:var(--teal);font-family:var(--font-d);margin-bottom:6px}
+.rval{font-family:var(--font-m);font-size:.92rem;color:var(--teal);font-weight:500;margin-bottom:5px;line-height:1.4}
+.rdesc{font-size:.76rem;color:#bdb8d0;line-height:1.7}
+.insight{background:rgba(244,185,66,.04);border-left:3px solid var(--gold);border-radius:0 11px 11px 0;padding:11px 14px;margin-top:11px}
+.ititle{font-size:.65rem;color:var(--gold);font-weight:600;margin-bottom:4px;letter-spacing:.04em}
+.itext{font-size:.74rem;color:#bdb8d0;line-height:1.7}
+
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:13px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:13px}
+.gi{background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:11px;padding:11px;text-align:center}
+.gicon{font-size:1.4rem;margin-bottom:5px}
+.gname{font-size:.68rem;font-weight:600;margin-bottom:3px}
+.gdesc{font-size:.62rem;color:var(--muted);line-height:1.5}
+
+.pg-btn{background:linear-gradient(135deg,var(--teal),var(--cyan));border:none;border-radius:11px;padding:12px;font-size:.8rem;font-weight:600;color:#06120e;cursor:pointer;font-family:var(--font-b);transition:all .2s}
+.pg-btn:hover{transform:translateY(-1px);box-shadow:0 4px 20px rgba(45,212,191,.3)}
+.pg-btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.pg-btn2{background:rgba(255,255,255,.05);border:1px solid var(--border2);color:var(--text);border-radius:11px;padding:12px;font-size:.78rem;font-weight:600;cursor:pointer;font-family:var(--font-b)}
+.ai-btn{background:linear-gradient(135deg,var(--gold),var(--orange));border:none;border-radius:11px;padding:12px;font-size:.8rem;font-weight:600;color:#1a1206;cursor:pointer;font-family:var(--font-b);transition:all .2s}
+.ai-btn:hover{transform:translateY(-1px);box-shadow:0 4px 20px rgba(244,185,66,.35)}
+.ai-btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+input[type=range]{width:100%;accent-color:var(--teal);cursor:pointer;height:6px}
+
+.api-inp{flex:1;background:#08080d;border:1px solid var(--border2);border-radius:9px;padding:10px 13px;color:var(--text);font-size:.78rem;font-family:var(--font-m);outline:none;transition:border-color .2s;width:100%}
+.api-inp:focus{border-color:var(--gold)}
+.api-inp::placeholder{color:var(--muted2)}
+.qchip{background:rgba(45,212,191,.06);border:1px solid rgba(45,212,191,.22);border-radius:10px;padding:10px 12px;font-size:.7rem;color:#bdb8d0;line-height:1.55;cursor:pointer;transition:all .2s;text-align:left}
+.qchip:hover{border-color:var(--gold);background:rgba(244,185,66,.08)}
+.out-txt{font-size:.8rem;color:var(--text);line-height:1.85;white-space:pre-wrap;font-family:var(--font-b)}
+.out-empty{color:var(--muted2);font-size:.74rem;font-style:italic;text-align:center;padding:16px 0;color:var(--muted)}
+.streaming::after{content:'▋';animation:blink .7s step-end infinite;color:var(--gold)}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+
+#bottomNav{position:fixed;bottom:44px;left:0;right:0;z-index:210;background:rgba(10,10,15,.97);backdrop-filter:blur(20px);border-top:1px solid var(--border);padding:9px 14px;display:flex;align-items:center;gap:11px}
+.nav-btn{flex:1;background:rgba(45,212,191,.1);border:1px solid rgba(45,212,191,.3);color:var(--teal);border-radius:11px;padding:11px 8px;font-size:.74rem;font-weight:600;cursor:pointer;font-family:var(--font-b);transition:all .2s;text-align:center}
+.nav-btn:hover{background:rgba(45,212,191,.2)}
+.nav-btn:disabled{opacity:.3;cursor:not-allowed}
+.nav-prog{text-align:center;flex-shrink:0}
+.nav-prog .np-txt{font-size:.64rem;color:var(--muted);font-family:var(--font-m);margin-bottom:4px}
+.nav-prog .np-bar{width:96px;height:5px;background:rgba(255,255,255,.07);border-radius:3px;overflow:hidden}
+.nav-prog .np-fill{height:100%;background:linear-gradient(90deg,var(--teal),var(--violet));border-radius:3px;transition:width .4s}
+
+.citations{position:relative;z-index:1;margin:0 14px 14px;background:var(--card);border:1px solid var(--border);border-radius:18px;padding:18px}
+.cit-ttl{font-family:var(--font-d);font-size:.92rem;color:var(--text);margin-bottom:13px}
+.cit-item{display:flex;gap:11px;padding:10px 0;border-bottom:1px solid rgba(34,34,46,.5)}
+.cit-item:last-child{border-bottom:none}
+.cn{width:23px;height:23px;border-radius:50%;background:rgba(45,212,191,.1);border:1px solid rgba(45,212,191,.28);color:var(--teal);font-size:.6rem;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
+.cb .ctitle{font-size:.74rem;font-weight:600;color:var(--text);margin-bottom:3px}
+.cb .cdesc{font-size:.66rem;color:var(--muted);line-height:1.55}
+.cb a{font-size:.63rem;color:var(--cyan);text-decoration:none;display:inline-flex;align-items:center;gap:4px;margin-top:4px}
+.cb a:hover{text-decoration:underline}
+.fb{font-size:.55rem;background:rgba(74,222,128,.1);border:1px solid rgba(74,222,128,.25);color:var(--green);padding:1px 6px;border-radius:8px;margin-left:5px}
+
+footer{position:fixed;bottom:0;left:0;right:0;z-index:200;background:rgba(10,10,15,.97);backdrop-filter:blur(20px);border-top:1px solid var(--border);padding:10px 16px;text-align:center}
+.ftxt{font-size:.58rem;color:var(--muted);letter-spacing:.08em;font-family:var(--font-d)}
+.ftxt span{color:var(--gold)}
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px}
+@media(max-width:380px){.g2,.g3{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<div class="o1 orb"></div><div class="o2 orb"></div><div class="o3 orb"></div>
+<div id="stars"></div><div id="prog"></div>
+
+<header>
+  <div class="badge"><span class="bdot"></span>🚀 AI EDUCATION SERIES</div>
+  <div class="ep">EP · 07</div>
+</header>
+
+<div class="hero">
+  <div class="hero-ep">⚖️ Episode 7 · AI Ethics, Bias &amp; Hallucination</div>
+  <h1><span class="a1">AI Ethics</span>, <span class="a2">Bias</span> &amp;<br><span class="a3">Hallucination</span></h1>
+  <div class="hero-sub">You know how AI works. Now learn where it goes wrong — and how to use it responsibly. Spot bias, catch hallucinations, and build AI people can trust.</div>
+  <div class="legend">
+    <span class="leg leg-free"><span class="dot"></span>🆓 FREE · No API needed</span>
+    <span class="leg leg-ai"><span class="dot"></span>🤖 AI · Optional, your key</span>
+  </div>
+  <div style="font-size:.66rem;color:var(--muted);margin-top:9px">7 free interactive tabs · 1 optional AI tutor for deep dives</div>
+</div>
+
+<div class="scenario">
+  <div style="font-family:var(--font-d);font-size:.6rem;letter-spacing:.16em;color:var(--teal);margin-bottom:10px">🧭 ONE SCENARIO · EVERY TAB · REAL STAKES</div>
+  <div class="sc-query">
+    <div style="font-size:.6rem;color:var(--teal);font-family:var(--font-d);letter-spacing:.1em;margin-bottom:6px">🎯 OUR RUNNING EXAMPLE</div>
+    <div style="font-size:1rem;font-weight:600;color:var(--text);line-height:1.45;margin-bottom:5px">"A bank builds an AI assistant to help approve loans. What could go wrong — and how do we make it fair and trustworthy?"</div>
+    <div style="font-size:.74rem;color:var(--muted);line-height:1.65">We follow this one assistant through every tab: how <span style="color:var(--red)">biased data</span> creeps in, how it <span style="color:var(--orange)">hallucinates policies</span>, how to <span style="color:var(--green)">measure fairness</span>, and how to build guardrails real companies use.</div>
+    <div class="sc-dot"></div>
+  </div>
+  <div style="background:var(--card);border:1px solid var(--border);border-radius:13px;overflow:hidden">
+    <div style="font-size:.6rem;color:var(--teal);font-family:var(--font-d);letter-spacing:.1em;padding:11px 13px;border-bottom:1px solid var(--border)">📍 YOUR LEARNING PATH — tap any step to jump</div>
+    <div id="roadmap"></div>
+  </div>
+</div>
+
+<div class="tabs" id="tabs"></div>
+<div class="content" id="content"></div>
+
+<div class="citations" id="cit">
+  <div class="cit-ttl">📚 Citations &amp; Free Resources</div>
+  <div class="cit-item"><div class="cn">1</div><div class="cb"><div class="ctitle">Google — People + AI Guidebook (PAIR) <span class="fb">FREE</span></div><div class="cdesc">Practical, human-centred guidance for designing fair, trustworthy AI products. The industry's most usable resource.</div><a href="https://pair.withgoogle.com/guidebook/" target="_blank">🔗 pair.withgoogle.com/guidebook</a></div></div>
+  <div class="cit-item"><div class="cn">2</div><div class="cb"><div class="ctitle">NIST AI Risk Management Framework <span class="fb">FREE</span></div><div class="cdesc">The US government's official framework for managing AI risks — fairness, transparency, accountability. Used by enterprises worldwide.</div><a href="https://www.nist.gov/itl/ai-risk-management-framework" target="_blank">🔗 nist.gov — AI Risk Management Framework</a></div></div>
+  <div class="cit-item"><div class="cn">3</div><div class="cb"><div class="ctitle">Anthropic — Constitutional AI &amp; Responsible Scaling <span class="fb">FREE</span></div><div class="cdesc">How Claude is trained to be helpful, harmless, and honest — a real-world approach to AI safety and value alignment.</div><a href="https://www.anthropic.com/research" target="_blank">🔗 anthropic.com/research</a></div></div>
+  <div class="cit-item"><div class="cn">4</div><div class="cb"><div class="ctitle">"Gender Shades" — Buolamwini &amp; Gebru (2018) <span class="fb">FREE</span></div><div class="cdesc">The landmark study showing facial recognition failed far more on darker-skinned women. The paper that put AI bias on the map.</div><a href="https://gendershades.org" target="_blank">🔗 gendershades.org</a></div></div>
+  <div class="cit-item"><div class="cn">5</div><div class="cb"><div class="ctitle">Fairlearn — Open-Source Fairness Toolkit <span class="fb">FREE</span></div><div class="cdesc">Python library to measure and mitigate bias in ML models. The hands-on follow-up to this episode's fairness metrics.</div><a href="https://fairlearn.org" target="_blank">🔗 fairlearn.org</a></div></div>
+  <div class="cit-item"><div class="cn">6</div><div class="cb"><div class="ctitle">EU AI Act — Official Overview <span class="fb">FREE</span></div><div class="cdesc">The world's first comprehensive AI law. Understand risk tiers, what's banned, and what high-risk AI must comply with.</div><a href="https://artificialintelligenceact.eu" target="_blank">🔗 artificialintelligenceact.eu</a></div></div>
+  <div class="cit-item"><div class="cn">7</div><div class="cb"><div class="ctitle">"On the Dangers of Stochastic Parrots" (2021) <span class="fb">FREE</span></div><div class="cdesc">The influential paper on the risks of large language models — bias, environmental cost, and why bigger isn't always better.</div><a href="https://dl.acm.org/doi/10.1145/3442188.3445922" target="_blank">🔗 ACM — Stochastic Parrots</a></div></div>
+  <div class="cit-item"><div class="cn">8</div><div class="cb"><div class="ctitle">MIT — Ethics of AI &amp; Moral Machine <span class="fb">FREE</span></div><div class="cdesc">Explore real ethical dilemmas in AI decision-making through MIT's interactive research projects.</div><a href="https://www.moralmachine.net" target="_blank">🔗 moralmachine.net</a></div></div>
+</div>
+
+<div id="bottomNav">
+  <button class="nav-btn" id="prevBtn" onclick="navTab(-1)">← Prev</button>
+  <div class="nav-prog">
+    <div class="np-txt" id="navProgTxt">Step 1 of 8</div>
+    <div class="np-bar"><div class="np-fill" id="navProgFill" style="width:12%"></div></div>
+  </div>
+  <button class="nav-btn" id="nextBtn" onclick="navTab(1)">Next →</button>
+</div>
+
+<footer>
+  <div class="ftxt">🚀 AI EDUCATION SERIES · <span>AI Ethics, Bias &amp; Hallucination</span> · Krishnamurthy Kandregula · INNOVATION LAB</div>
+</footer>
+
+<script>
+(()=>{const c=document.getElementById('stars');for(let i=0;i<55;i++){const s=document.createElement('div');s.className='star';const z=Math.random()*1.8+.4;s.style.cssText=`width:${z}px;height:${z}px;left:${Math.random()*100}%;top:${Math.random()*100}%;--d:${(Math.random()*4+2).toFixed(1)}s;animation-delay:${(Math.random()*6).toFixed(1)}s`;c.appendChild(s);}})();
+window.addEventListener('scroll',()=>{const h=document.documentElement;document.getElementById('prog').style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight)*100)+'%';});
+function dlCSV(n,c){const b=new Blob([c],{type:'text/csv'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;a.click();}
+function safeSet(id,v){const e=document.getElementById(id);if(e)e.textContent=v;}
+
+const TABMETA=[
+  {ico:'⚖️',name:'Why Ethics?',type:'free'},
+  {ico:'🎯',name:'Where Bias Comes From',type:'free'},
+  {ico:'📊',name:'Measuring Fairness',type:'free'},
+  {ico:'👻',name:'Hallucination',type:'free'},
+  {ico:'🔍',name:'Spot the Hallucination',type:'free'},
+  {ico:'🛡️',name:'Responsible AI',type:'free'},
+  {ico:'⚠️',name:'Pitfalls',type:'free'},
+  {ico:'🤖',name:'AI Tutor',type:'ai'},
+];
+document.getElementById('tabs').innerHTML=TABMETA.map((t,i)=>`
+  <div class="tab ${t.type==='free'?'tfree':'tai'} ${i===0?'active':''}" onclick="showTab(${i})">
+    <div class="ti">${t.ico}</div><div class="tn">${t.name}</div>
+    <div class="tt ${t.type==='free'?'tt-free':'tt-ai'}">${t.type==='free'?'FREE':'AI'}</div>
+  </div>`).join('');
+
+const roadmapData=[
+  {n:1,col:'var(--teal)',icon:'⚖️',title:'Why AI Ethics Matters',desc:'Real cases where AI caused harm — and why "the model just learned the data" is no excuse.',type:'free'},
+  {n:2,col:'var(--orange)',icon:'🎯',title:'Where Bias Comes From',desc:'The 5 places bias sneaks in — from data collection to deployment. Trace it in our loan AI.',type:'free'},
+  {n:3,col:'var(--cyan)',icon:'📊',title:'Measuring Fairness',desc:'You can\'t fix what you can\'t measure. The key fairness metrics, with real numbers.',type:'free'},
+  {n:4,col:'var(--pink)',icon:'👻',title:'What is Hallucination?',desc:'Why confident AI lies — and why it happens by design, not by accident.',type:'free'},
+  {n:5,col:'var(--gold)',icon:'🔍',title:'Spot the Hallucination',desc:'Interactive challenge — can you catch the AI making things up? Play and find out.',type:'free'},
+  {n:6,col:'var(--green)',icon:'🛡️',title:'Building Responsible AI',desc:'The practical guardrails real companies use — RAG, human review, red-teaming, transparency.',type:'free'},
+  {n:7,col:'var(--red)',icon:'⚠️',title:'Common Pitfalls',desc:'The mistakes teams make when trying to be ethical — and how to avoid them.',type:'free'},
+  {n:8,col:'var(--gold)',icon:'🤖',title:'AI Tutor (optional)',desc:'Ask Claude Haiku about any ethics scenario — with strict cost protection.',type:'ai'},
+];
+document.getElementById('roadmap').innerHTML=roadmapData.map((r,i)=>`
+  <div style="display:flex;gap:11px;padding:9px 13px;border-bottom:${i<roadmapData.length-1?'1px solid rgba(34,34,46,.7)':'none'};cursor:pointer;transition:background .2s" onmouseover="this.style.background='rgba(45,212,191,.04)'" onmouseout="this.style.background=''" onclick="showTab(${i})">
+    <div id="rm${i}" style="width:25px;height:25px;border-radius:7px;background:rgba(255,255,255,.04);border:1px solid ${r.col};color:${r.col};font-size:.6rem;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0">${r.n}</div>
+    <div style="flex:1"><div style="font-size:.76rem;font-weight:600;color:${r.col};margin-bottom:1px">${r.icon} ${r.title} ${r.type==='ai'?'<span style="font-size:.52rem;background:rgba(244,185,66,.14);color:var(--ai);padding:1px 6px;border-radius:6px;font-weight:700;margin-left:3px">AI</span>':'<span style="font-size:.52rem;background:rgba(74,222,128,.12);color:var(--free);padding:1px 6px;border-radius:6px;font-weight:700;margin-left:3px">FREE</span>'}</div><div style="font-size:.66rem;color:var(--muted);line-height:1.5">${r.desc}</div></div>
+  </div>`).join('');
+
+const visited=new Set();
+const freeBanner=`<div class="mode-banner mode-free"><span class="mode-ico">🆓</span><div><div class="mode-ttl" style="color:var(--free)">FREE INTERACTIVE LESSON</div><div class="mode-sub">No API key · No cost · Works offline · Real cases &amp; numbers</div></div><div class="mode-tag" style="background:rgba(74,222,128,.15);color:var(--free)">FREE ✓</div></div>`;
+
+const tabs=[
+
+// 0 — WHY ETHICS
+{render:()=>`
+<div class="card">
+  ${freeBanner}
+  <div class="card-title">⚖️ Why AI Ethics Matters <span class="pill pill-t">It's Already Real</span></div>
+  <div class="card-desc">AI ethics isn't a philosophy seminar — it's about real systems making real decisions about real people's lives: who gets a loan, a job interview, parole, or medical care. When AI gets it wrong at scale, it harms thousands before anyone notices. Here's why this matters more than any other topic in the series.</div>
+
+  <div class="slabel">📋 REAL CASES — AI THAT CAUSED HARM</div>
+  ${[
+    {col:'var(--red)',icon:'💳',title:'Credit limits',text:'A major tech credit card was investigated after it appeared to offer women far lower limits than men with identical finances — because the model learned from historically biased lending data.'},
+    {col:'var(--orange)',icon:'👔',title:'Hiring',text:'A large retailer scrapped an AI recruiting tool after it taught itself to penalise résumés containing the word "women\'s" — it had learned from a decade of male-dominated hiring.'},
+    {col:'var(--gold)',icon:'⚖️',title:'Criminal justice',text:'A US risk-assessment tool used in sentencing was found to wrongly flag Black defendants as "high risk" at nearly twice the rate of white defendants.'},
+    {col:'var(--cyan)',icon:'🏥',title:'Healthcare',text:'A widely-used health algorithm directed less care to Black patients than equally sick white patients — because it used past healthcare spending as a proxy for need.'},
+  ].map(c=>`
+    <div style="display:flex;gap:11px;background:rgba(255,255,255,.02);border:1px solid var(--border2);border-radius:11px;padding:12px;margin-bottom:9px">
+      <div style="font-size:1.5rem;flex-shrink:0">${c.icon}</div>
+      <div><div style="font-size:.78rem;font-weight:600;color:${c.col};margin-bottom:3px">${c.title}</div><div style="font-size:.7rem;color:#bdb8d0;line-height:1.65">${c.text}</div></div>
+    </div>`).join('')}
+
+  <div class="cbox">
+    <div class="clabel">🔬 THE CORE PRINCIPLE</div>
+    <div class="cbody"><span class="cmt">// "The model just learned from the data"</span>
+<span class="cmt">// is NOT a defence. It's the whole problem.</span>
+
+If the data reflects an unfair world,
+the AI will <span class="red">automate that unfairness</span>
+<span class="red">— at massive scale, with a false</span>
+<span class="red">veneer of mathematical objectivity.</span>
+
+<span class="grn">Our job: catch it, measure it, fix it.</span></div>
+  </div>
+
+  <div class="g3">
+    <div class="gi"><div class="gicon">⚡</div><div class="gname" style="color:var(--red)">Scale</div><div class="gdesc">One biased model affects millions instantly — not one biased clerk</div></div>
+    <div class="gi"><div class="gicon">🎭</div><div class="gname" style="color:var(--orange)">False objectivity</div><div class="gdesc">"The computer decided" feels neutral — but it isn't</div></div>
+    <div class="gi"><div class="gicon">🔁</div><div class="gname" style="color:var(--gold)">Feedback loops</div><div class="gdesc">Biased decisions create biased future data — it compounds</div></div>
+  </div>
+
+  <div class="rbox"><div class="rlbl">✅ OUR SCENARIO FOR THIS EPISODE</div><div class="rval">A bank's AI loan-approval assistant</div><div class="rdesc">It sounds helpful: speed up loan decisions, reduce paperwork. But this single system touches people's homes, businesses, and futures. Over the next tabs we'll trace exactly how it can go wrong — biased data, hallucinated policies, unfair outcomes — and how to build it responsibly.</div></div>
+  <div class="insight"><div class="ititle">💡 ETHICS ≠ SLOWING DOWN</div><div class="itext">A common myth is that ethics is a brake on innovation. In reality, biased or hallucinating AI creates legal liability, destroys user trust, and gets products pulled. Responsible AI isn't the opposite of good engineering — it IS good engineering.</div></div>
+</div>`},
+
+// 1 — WHERE BIAS COMES FROM
+{render:()=>`
+<div class="card">
+  ${freeBanner}
+  <div class="card-title">🎯 Where Bias Comes From <span class="pill pill-t">5 Entry Points</span></div>
+  <div class="card-desc">Bias isn't one thing that happens in one place — it sneaks in at five distinct stages of building an AI. The dangerous part: each stage looks reasonable on its own. Let's trace all five through our bank's loan AI.</div>
+
+  <div class="slabel">📋 THE 5 STAGES WHERE BIAS ENTERS</div>
+  ${[
+    {n:1,col:'var(--red)',title:'Historical Bias (in the data)',desc:'The training data reflects past unfairness.',ex:'Our bank trained on 20 years of past loans — where certain neighbourhoods were unfairly denied. The AI learns: "people from this postcode = risky."'},
+    {n:2,col:'var(--orange)',title:'Representation Bias (who\'s missing)',desc:'Some groups are under-represented in the data.',ex:'Few self-employed applicants in the training set → the AI is bad at judging them and defaults to rejecting.'},
+    {n:3,col:'var(--gold)',title:'Measurement Bias (wrong proxy)',desc:'You measure something that stands in for what you actually care about — badly.',ex:'Using "years at current address" as a stability signal penalises renters and young people, not actually-risky borrowers.'},
+    {n:4,col:'var(--cyan)',title:'Aggregation Bias (one model for all)',desc:'A single model assumes everyone behaves the same way.',ex:'Income means different things across regions and cultures — one global threshold misjudges many groups.'},
+    {n:5,col:'var(--violet)',title:'Deployment Bias (used differently than intended)',desc:'The model is used in a context it wasn\'t designed for.',ex:'Built to "flag for human review", but busy staff just auto-approve whatever the AI says — removing the human safeguard.'},
+  ].map(b=>`
+    <div style="background:rgba(255,255,255,.02);border:1px solid var(--border2);border-radius:11px;padding:12px;margin-bottom:9px">
+      <div style="display:flex;align-items:center;gap:9px;margin-bottom:6px">
+        <div style="width:24px;height:24px;border-radius:50%;background:rgba(255,255,255,.05);border:2px solid ${b.col};color:${b.col};font-size:.62rem;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0">${b.n}</div>
+        <div style="font-size:.78rem;font-weight:600;color:${b.col}">${b.title}</div>
+      </div>
+      <div style="font-size:.7rem;color:var(--muted);line-height:1.6;margin-bottom:6px">${b.desc}</div>
+      <div style="font-size:.69rem;color:#bdb8d0;background:rgba(248,113,113,.05);border-left:2px solid ${b.col};border-radius:0 7px 7px 0;padding:7px 10px;line-height:1.6"><b style="color:${b.col}">In our loan AI:</b> ${b.ex}</div>
+    </div>`).join('')}
+
+  <div class="tlabel">📋 BIAS SOURCE CHECKLIST <button class="dlbtn" onclick="dlCSV('bias_sources.csv','Stage,Bias_Type,Question_to_Ask,Loan_AI_Example\\n1,Historical,Does past data reflect past unfairness?,Redlined postcodes learned as risky\\n2,Representation,Is any group under-represented?,Few self-employed applicants\\n3,Measurement,Is my proxy fair to all groups?,Years-at-address penalises renters\\n4,Aggregation,Does one model fit all subgroups?,One income threshold for all regions\\n5,Deployment,Is it used as intended?,Staff auto-approve instead of reviewing\\n')">⬇ Download CSV</button></div>
+  <div class="twrap"><table>
+    <thead><tr><th>Stage</th><th>Ask Yourself</th><th>Red Flag</th></tr></thead>
+    <tbody>
+      <tr><td class="hl">1 Historical</td><td>Does past data reflect past unfairness?</td><td class="bad">Redlined postcodes</td></tr>
+      <tr><td class="hl">2 Representation</td><td>Is any group under-represented?</td><td class="bad">Few self-employed</td></tr>
+      <tr><td class="hl">3 Measurement</td><td>Is my proxy fair to all?</td><td class="warn">Years-at-address</td></tr>
+      <tr><td class="hl">4 Aggregation</td><td>Does one model fit all?</td><td class="warn">One income line</td></tr>
+      <tr><td class="hl">5 Deployment</td><td>Used as intended?</td><td class="bad">Auto-approval</td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="rbox"><div class="rlbl">✅ KEY INSIGHT</div><div class="rval">Removing the "race" or "gender" column does NOT remove bias</div><div class="rdesc">This is the #1 beginner mistake. The model finds proxies — postcode, name, shopping habits — that quietly stand in for protected attributes. You have to actively measure outcomes across groups (next tab), not just delete columns.</div></div>
+  <div class="insight"><div class="ititle">💡 BIAS IN, BIAS OUT</div><div class="itext">An AI model is a mirror of its training data, sharpened. It doesn't invent bias from nothing — but it faithfully amplifies whatever patterns exist, including the unfair ones. "Garbage in, garbage out" becomes "bias in, bias out at scale."</div></div>
+</div>`},
+
+// 2 — MEASURING FAIRNESS
+{render:()=>`
+<div class="card">
+  ${freeBanner}
+  <div class="card-title">📊 Measuring Fairness <span class="pill pill-c">Real Numbers</span></div>
+  <div class="card-desc">"Be fair" is a value. To enforce it in code, you need a number. The catch: there are several definitions of fairness, and they can't all be satisfied at once. Let's measure our loan AI across two groups and see the trade-offs.</div>
+
+  <div class="cbox">
+    <div class="clabel">🔬 OUR LOAN AI — APPROVAL RATES BY GROUP</div>
+    <div class="cbody"><span class="cmt">// 1,000 applicants per group, equally qualified</span>
+
+Group A:  approved <span class="grn">82%</span>   <span class="cmt">(820 / 1000)</span>
+Group B:  approved <span class="red">61%</span>   <span class="cmt">(610 / 1000)</span>
+
+<span class="sym">Disparity</span> = 61 / 82 = <span class="red">0.74</span>
+
+<span class="cmt">// The "80% rule": if ratio < 0.80, that's</span>
+<span class="cmt">// legally a red flag for discrimination.</span>
+<span class="red">// 0.74 FAILS. This model is unfair.</span></div>
+  </div>
+
+  <div class="slabel">📐 4 DEFINITIONS OF FAIRNESS</div>
+  ${[
+    {col:'var(--cyan)',title:'Demographic Parity',q:'Are approval rates equal across groups?',ex:'82% vs 61% → FAILS. Equal outcomes regardless of group.'},
+    {col:'var(--green)',title:'Equal Opportunity',q:'Among people who WOULD repay, are they approved equally?',ex:'Focuses on not denying qualified people. Often the fairest for lending.'},
+    {col:'var(--gold)',title:'Equalised Odds',q:'Are both error types equal across groups?',ex:'Stricter — equal false approvals AND false denials. Hard to achieve.'},
+    {col:'var(--pink)',title:'Individual Fairness',q:'Do similar individuals get similar outcomes?',ex:'Two near-identical applicants should get the same answer, whatever their group.'},
+  ].map(f=>`
+    <div style="background:rgba(255,255,255,.02);border:1px solid var(--border2);border-radius:11px;padding:11px 12px;margin-bottom:8px">
+      <div style="font-size:.76rem;font-weight:600;color:${f.col};margin-bottom:3px">${f.title}</div>
+      <div style="font-size:.69rem;color:#bdb8d0;line-height:1.55;margin-bottom:4px">❓ ${f.q}</div>
+      <div style="font-size:.65rem;color:var(--muted);line-height:1.55">${f.ex}</div>
+    </div>`).join('')}
+
+  <div class="tlabel">📋 FAIRNESS SCORECARD — OUR LOAN AI <button class="dlbtn" onclick="dlCSV('fairness_metrics.csv','Metric,Group_A,Group_B,Ratio,Pass_Fail\\nApproval rate,82%,61%,0.74,FAIL (under 0.80)\\nTrue positive rate,89%,71%,0.80,BORDERLINE\\nFalse positive rate,12%,9%,n/a,Group A over-approved\\nDemographic parity,82%,61%,0.74,FAIL\\n')">⬇ Download CSV</button></div>
+  <div class="twrap"><table>
+    <thead><tr><th>Metric</th><th>Group A</th><th>Group B</th><th>Verdict</th></tr></thead>
+    <tbody>
+      <tr><td class="hl">Approval rate</td><td>82%</td><td>61%</td><td class="bad">FAIL 0.74</td></tr>
+      <tr><td class="hl">True positive rate</td><td>89%</td><td>71%</td><td class="warn">Borderline</td></tr>
+      <tr><td class="hl">False positive rate</td><td>12%</td><td>9%</td><td class="warn">A over-approved</td></tr>
+      <tr><td class="hl">80% rule</td><td colspan="2">0.61/0.82 = 0.74</td><td class="bad">FAILS</td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="rbox"><div class="rlbl">✅ THE IMPOSSIBILITY RESULT</div><div class="rval">You usually can't satisfy all fairness definitions at once</div><div class="rdesc">This is mathematically proven, not a limitation of effort. If base rates differ between groups, demographic parity and equalised odds conflict. So fairness isn't purely technical — it requires a human decision about WHICH fairness matters most for your context. For lending, "equal opportunity" (don't deny qualified people) is often chosen.</div></div>
+  <div class="insight"><div class="ititle">💡 MEASURE BEFORE YOU SHIP</div><div class="itext">The single most important habit: break down your model's outcomes by group before deployment. The free Fairlearn toolkit (in citations) does exactly this in a few lines of Python. You can't claim fairness you haven't measured.</div></div>
+</div>`},
+
+// 3 — HALLUCINATION
+{render:()=>`
+<div class="card">
+  ${freeBanner}
+  <div class="card-title">👻 What is Hallucination? <span class="pill pill-p">Confident Lies</span></div>
+  <div class="card-desc">A hallucination is when an AI states something false with total confidence — inventing facts, citations, policies, or numbers that sound right but aren't. The scary part: it happens by design, not by accident. Understanding why is the key to defending against it.</div>
+
+  <div class="cbox">
+    <div class="clabel">🔬 WHY LLMs HALLUCINATE — BY DESIGN</div>
+    <div class="cbody"><span class="cmt">// An LLM predicts the next likely word.</span>
+<span class="cmt">// It is NOT looking up facts in a database.</span>
+
+Ask: "What's the bank's policy on X?"
+       ↓
+LLM generates words that <span class="red">SOUND like</span>
+<span class="red">a plausible policy</span> — fluent, confident,
+formatted perfectly…
+       ↓
+<span class="red">…but possibly entirely invented.</span>
+
+<span class="grn">Fluency ≠ truth. That's the whole danger.</span></div>
+  </div>
+
+  <div class="g2">
+    <div class="gi" style="text-align:left;padding:12px"><div style="font-size:.7rem;font-weight:700;color:var(--red);margin-bottom:5px">😨 In our loan AI</div><div style="font-size:.68rem;color:#bdb8d0;line-height:1.65">A customer asks "Can I get a grace period?" The AI confidently cites <i>"Section 4.2 of the lending policy — a 30-day grace period."</i> That section doesn't exist. The AI invented a number that sounds official.</div></div>
+    <div class="gi" style="text-align:left;padding:12px"><div style="font-size:.7rem;font-weight:700;color:var(--orange);margin-bottom:5px">⚖️ Why it's dangerous</div><div style="font-size:.68rem;color:#bdb8d0;line-height:1.65">The customer acts on it. The bank is now liable for a promise it never made. One confident hallucination becomes a legal and trust disaster.</div></div>
+  </div>
+
+  <div class="slabel">🎭 THE 4 TYPES OF HALLUCINATION</div>
+  ${[
+    {col:'var(--red)',t:'Factual',d:'States false facts as true. "The Eiffel Tower is 450m tall" (it\'s ~330m).'},
+    {col:'var(--orange)',t:'Fabricated sources',d:'Invents citations, studies, or document sections that don\'t exist.'},
+    {col:'var(--gold)',t:'Contextual',d:'Contradicts the source it was given — summarises a doc and adds claims that aren\'t in it.'},
+    {col:'var(--pink)',t:'Reasoning',d:'Makes a logical/math error but presents the conclusion confidently.'},
+  ].map(h=>`<div style="display:flex;gap:10px;background:rgba(255,255,255,.02);border:1px solid var(--border2);border-radius:10px;padding:10px 12px;margin-bottom:7px"><div style="width:8px;border-radius:4px;background:${h.col};flex-shrink:0"></div><div><div style="font-size:.74rem;font-weight:600;color:${h.col};margin-bottom:2px">${h.t}</div><div style="font-size:.67rem;color:#bdb8d0;line-height:1.55">${h.d}</div></div></div>`).join('')}
+
+  <div class="rbox"><div class="rlbl">✅ WHY IT HAPPENS — THE HONEST TRUTH</div><div class="rval">LLMs are trained to be fluent and helpful, not to say "I don't know"</div><div class="rdesc">The model is rewarded during training for confident, complete answers. Admitting uncertainty was historically under-rewarded — so models learned to always produce something. Newer models (including Claude) are specifically trained to express uncertainty and decline when unsure, which dramatically reduces hallucination.</div></div>
+  <div class="insight"><div class="ititle">💡 HALLUCINATION ISN'T LYING</div><div class="itext">Lying requires knowing the truth and choosing to deceive. An LLM has no concept of truth — it has patterns. It's more like a confident student who never learned to say "I'm not sure." The fix isn't to scold it; it's to design systems (RAG, citations, human review) that don't rely on it knowing facts. That's the next tabs.</div></div>
+</div>`},
+
+// 4 — SPOT THE HALLUCINATION (interactive)
+{render:()=>`
+<div class="card">
+  ${freeBanner}
+  <div class="card-title">🔍 Spot the Hallucination <span class="pill pill-g">Interactive Challenge</span></div>
+  <div class="card-desc">Theory is one thing — catching a hallucination in the wild is a skill. Below are real-style AI answers about our bank. Some are accurate, some contain confident hallucinations. Can you tell which? Tap your verdict on each.</div>
+
+  <div id="hallScore" style="background:rgba(45,212,191,.06);border:1px solid rgba(45,212,191,.25);border-radius:12px;padding:11px 14px;margin-bottom:14px;text-align:center">
+    <span style="font-size:.7rem;color:var(--muted)">Score: </span><span id="scoreVal" style="font-family:var(--font-m);font-size:.92rem;color:var(--teal);font-weight:600">0 / 0</span>
+    <span id="scoreMsg" style="font-size:.66rem;color:var(--muted);margin-left:8px"></span>
+  </div>
+
+  <div id="hallChallenge"></div>
+
+  <div class="insight" style="margin-top:14px"><div class="ititle">💡 THE TELLS OF A HALLUCINATION</div><div class="itext">Watch for: oddly specific numbers with no source ("exactly 4.7%"), citations you can't verify ("Section 4.2"), perfect confidence on obscure details, and claims that go beyond what any provided document says. When in doubt — ask for the source. If the AI can't point to one, treat it as unverified.</div></div>
+</div>`},
+
+// 5 — RESPONSIBLE AI
+{render:()=>`
+<div class="card">
+  ${freeBanner}
+  <div class="card-title">🛡️ Building Responsible AI <span class="pill pill-g">Practical Guardrails</span></div>
+  <div class="card-desc">Knowing the risks is half the battle. Here's the other half — the concrete techniques real companies use to make AI fair and trustworthy. None of these are theoretical; they're what responsible teams actually ship.</div>
+
+  <div class="slabel">🛠️ THE RESPONSIBLE AI TOOLKIT</div>
+  ${[
+    {col:'var(--green)',icon:'📚',t:'Ground it with RAG',d:'Connect the AI to verified documents (Ep 03!) so it quotes real policies instead of inventing them. The #1 defence against hallucination.',ex:'Our loan AI retrieves the actual policy PDF and cites the real section — no more invented "Section 4.2".'},
+    {col:'var(--cyan)',icon:'👤',t:'Human-in-the-loop',d:'For high-stakes decisions, AI recommends but a human decides. Never auto-approve life-affecting outcomes.',ex:'The AI flags and explains; a loan officer makes the final call on every denial.'},
+    {col:'var(--gold)',icon:'📊',t:'Measure fairness continuously',d:'Audit outcomes by group before AND after launch — bias can drift over time.',ex:'Weekly dashboard: approval rates by group, alerting if any ratio drops below 0.80.'},
+    {col:'var(--pink)',icon:'🎯',t:'Red-teaming',d:'Actively try to break your AI — get it to be biased, to hallucinate, to leak data — before attackers or accidents do.',ex:'A team spends a week trying to trick the loan AI into unfair or invented answers.'},
+    {col:'var(--violet)',icon:'🪟',t:'Transparency & explainability',d:'Users deserve to know AI was used and why a decision was made. "Computer says no" is not acceptable.',ex:'Every decision comes with the top factors and a path to appeal to a human.'},
+    {col:'var(--orange)',icon:'🛑',t:'Teach it to say "I don\'t know"',d:'Design prompts and pick models that admit uncertainty instead of guessing.',ex:'System prompt: "If the policy doesn\'t cover this, say so and escalate — never invent."'},
+  ].map(g=>`
+    <div style="background:rgba(255,255,255,.02);border:1px solid var(--border2);border-radius:11px;padding:12px;margin-bottom:9px">
+      <div style="display:flex;align-items:center;gap:9px;margin-bottom:5px"><span style="font-size:1.2rem">${g.icon}</span><div style="font-size:.78rem;font-weight:600;color:${g.col}">${g.t}</div></div>
+      <div style="font-size:.7rem;color:#bdb8d0;line-height:1.65;margin-bottom:6px">${g.d}</div>
+      <div style="font-size:.66rem;color:var(--muted);background:rgba(74,222,128,.04);border-left:2px solid ${g.col};border-radius:0 6px 6px 0;padding:6px 10px;line-height:1.55"><b style="color:${g.col}">Loan AI:</b> ${g.ex}</div>
+    </div>`).join('')}
+
+  <div class="tlabel">📋 RESPONSIBLE AI LAUNCH CHECKLIST <button class="dlbtn" onclick="dlCSV('responsible_ai_checklist.csv','Check,Question,Done\\nData audit,Did we check training data for historical bias?,[ ]\\nFairness metrics,Did we measure outcomes across all groups?,[ ]\\nGrounding,Is the AI connected to verified sources (RAG)?,[ ]\\nHuman review,Do high-stakes decisions have a human?,[ ]\\nUncertainty,Does it say I-dont-know instead of guessing?,[ ]\\nRed team,Did we try to break it before launch?,[ ]\\nTransparency,Can users see why and appeal?,[ ]\\nMonitoring,Do we audit continuously after launch?,[ ]\\n')">⬇ Download CSV</button></div>
+  <div class="twrap"><table>
+    <thead><tr><th>Check</th><th>Question</th></tr></thead>
+    <tbody>
+      <tr><td class="ok">✓ Data audit</td><td>Checked for historical bias?</td></tr>
+      <tr><td class="ok">✓ Fairness</td><td>Measured across all groups?</td></tr>
+      <tr><td class="ok">✓ Grounding</td><td>Connected to verified sources?</td></tr>
+      <tr><td class="ok">✓ Human review</td><td>Human on high-stakes calls?</td></tr>
+      <tr><td class="ok">✓ Uncertainty</td><td>Says "I don't know"?</td></tr>
+      <tr><td class="ok">✓ Red team</td><td>Tried to break it first?</td></tr>
+      <tr><td class="ok">✓ Transparency</td><td>Users can see why &amp; appeal?</td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="rbox"><div class="rlbl">✅ THE GOLDEN RULE</div><div class="rval">The higher the stakes, the more human oversight required</div><div class="rdesc">Recommending a movie? Let the AI run free. Approving a loan, diagnosing illness, or screening a job candidate? AI assists, humans decide, and every decision is auditable. Match your guardrails to the cost of being wrong.</div></div>
+  <div class="insight"><div class="ititle">💡 THIS IS HOW CLAUDE IS BUILT</div><div class="itext">Anthropic's "Constitutional AI" trains Claude against a set of principles to be helpful, harmless, and honest — including admitting uncertainty and refusing harmful requests. It's a real, shipping example of the responsible-AI techniques on this page. See the citations to go deeper.</div></div>
+</div>`},
+
+// 6 — PITFALLS
+{render:()=>`
+<div class="card">
+  ${freeBanner}
+  <div class="card-title">⚠️ Common Pitfalls <span class="pill pill-r">Good Intentions Gone Wrong</span></div>
+  <div class="card-desc">Even teams trying hard to be ethical fall into predictable traps. Knowing these saves you from "we thought we were being fair" disasters. Each comes with the trap, why it fails, and the fix.</div>
+
+  ${[
+    {n:1,col:'var(--red)',title:'"We deleted the race/gender column"',bad:'Assuming that removes bias.',fix:'The model finds proxies (postcode, name, purchase history). You must measure outcomes by group, not just hide the sensitive column. This is called "fairness through unawareness" — and it doesn\'t work.'},
+    {n:2,col:'var(--orange)',title:'"The AI is objective, it\'s just math"',bad:'Treating model output as neutral truth.',fix:'Math trained on biased data produces biased math. Objectivity is a property of the process, not the tool. Always ask what data taught it.'},
+    {n:3,col:'var(--gold)',title:'"We\'ll add ethics at the end"',bad:'Bolting on fairness checks right before launch.',fix:'By then bias is baked into the data and architecture. Ethics must start at problem definition — who\'s affected, what data, what fairness definition — not as a final QA step.'},
+    {n:4,col:'var(--cyan)',title:'"It passed our test set"',bad:'Trusting aggregate accuracy.',fix:'95% overall accuracy can hide 60% accuracy for a minority group. Always break metrics down by subgroup — the average lies.'},
+    {n:5,col:'var(--violet)',title:'"A human reviews it" (but really doesn\'t)',bad:'Claiming human oversight that\'s rubber-stamping.',fix:'If the human approves 99% of AI suggestions in 2 seconds, that\'s not oversight — it\'s automation bias. Real review needs time, training, and the genuine power to override.'},
+    {n:6,col:'var(--pink)',title:'"More data will fix it"',bad:'Assuming scale solves bias.',fix:'More biased data = more confident bias. Scale amplifies whatever\'s there. Quality, representativeness, and auditing matter more than raw volume.'},
+  ].map(p=>`
+    <div style="background:rgba(255,255,255,.02);border:1px solid var(--border2);border-radius:11px;padding:12px;margin-bottom:9px">
+      <div style="display:flex;align-items:center;gap:9px;margin-bottom:7px">
+        <div style="width:24px;height:24px;border-radius:50%;background:rgba(255,255,255,.05);border:2px solid ${p.col};color:${p.col};font-size:.62rem;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0">${p.n}</div>
+        <div style="font-size:.75rem;font-weight:600;color:${p.col}">${p.title}</div>
+      </div>
+      <div style="font-size:.67rem;color:var(--red);background:rgba(248,113,113,.05);border-radius:6px;padding:6px 9px;margin-bottom:6px">❌ The trap: ${p.bad}</div>
+      <div style="font-size:.68rem;color:var(--green);background:rgba(74,222,128,.05);border-radius:6px;padding:6px 9px;line-height:1.65">✅ ${p.fix}</div>
+    </div>`).join('')}
+
+  <div class="rbox"><div class="rlbl">✅ THE META-LESSON</div><div class="rval">Good intentions are not enough — you need measurement and process</div><div class="rdesc">Every team in these pitfalls meant well. Ethics fails quietly, in defaults and assumptions, not in obvious villainy. The defence is humility plus habit: assume you have blind spots, measure across groups, and build review into the process — not into a final checkbox.</div></div>
+  <div class="insight"><div class="ititle">💡 ASK "WHO COULD THIS HARM?"</div><div class="itext">Before building any AI feature, gather the team and ask one question: "If this works exactly as designed, who could be harmed?" Then: "If it fails, who's harmed?" Five minutes of this surfaces most ethical risks before a line of code is written.</div></div>
+</div>`},
+
+// 7 — AI TUTOR
+{render:()=>`
+<div class="card">
+  <div class="mode-banner mode-ai"><span class="mode-ico">🤖</span><div><div class="mode-ttl" style="color:var(--ai)">OPTIONAL AI TUTOR</div><div class="mode-sub">Needs your Anthropic API key · You control the cost · Strict guardrails on</div></div><div class="mode-tag" style="background:rgba(244,185,66,.15);color:var(--ai)">YOUR KEY</div></div>
+
+  <div class="card-title">🤖 AI Tutor <span class="pill pill-gold">Claude Haiku 4.5</span></div>
+  <div class="card-desc">Everything you need is in the 7 free tabs. To explore deeper — ask Claude. The tutor knows this episode's loan-AI scenario, so it can reason through ethics dilemmas, fairness trade-offs, and hallucination defences with you. There's a nice irony here: you're using a responsibly-built AI to learn about responsible AI.</div>
+
+  <div style="background:rgba(244,185,66,.05);border:1px solid rgba(244,185,66,.28);border-radius:13px;padding:12px 14px;margin-bottom:14px">
+    <div style="font-size:.62rem;color:var(--gold);font-family:var(--font-d);letter-spacing:.1em;margin-bottom:8px">🛡️ TOKEN-SAVING GUARDRAILS (always on)</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px">
+      ${[['Single question','no loops, no agent recursion'],['max_tokens = 600','caps verbose answers'],['$0.20 session cap','hard stop protects budget'],['Haiku 4.5','fast &amp; low-cost model']].map(g=>`<div style="background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:8px;padding:8px"><div style="font-size:.66rem;font-weight:600;color:var(--text)">${g[0]}</div><div style="font-size:.58rem;color:var(--muted);margin-top:1px">${g[1]}</div></div>`).join('')}
+    </div>
+  </div>
+
+  <div style="background:rgba(8,8,13,.9);border:1px solid rgba(244,185,66,.25);border-radius:14px;padding:15px">
+    <div style="font-size:.6rem;letter-spacing:.1em;color:var(--muted);font-family:var(--font-d);margin-bottom:6px">🔑 ANTHROPIC API KEY</div>
+    <div style="display:flex;gap:8px;margin-bottom:6px">
+      <input class="api-inp" id="apiKey" type="password" placeholder="sk-ant-api03-..." autocomplete="off"/>
+      <button class="pg-btn2" style="white-space:nowrap;padding:9px 12px;font-size:.66rem" onclick="document.getElementById('apiKey').type=document.getElementById('apiKey').type==='password'?'text':'password'">👁</button>
+    </div>
+    <div style="font-size:.6rem;color:var(--muted2);color:var(--muted);margin-bottom:13px">🔒 Stays in your browser — only sent to api.anthropic.com · free key at console.anthropic.com</div>
+
+    <div style="font-size:.6rem;letter-spacing:.1em;color:var(--muted);font-family:var(--font-d);margin-bottom:7px">🤖 MODEL</div>
+    <div style="background:rgba(74,222,128,.08);border:2px solid rgba(74,222,128,.4);border-radius:11px;padding:12px;margin-bottom:13px">
+      <div style="font-size:.74rem;font-weight:700;color:var(--green)">⚡ Claude Haiku 4.5</div>
+      <div style="font-size:.58rem;color:var(--muted);margin-top:2px">$1/$5 per MTok · fast, low-cost, ideal for discussing ethics scenarios clearly</div>
+    </div>
+
+    <div style="font-size:.6rem;letter-spacing:.1em;color:var(--muted);font-family:var(--font-d);margin-bottom:7px">💬 SUGGESTED QUESTIONS — tap to load</div>
+    <div style="display:flex;flex-direction:column;gap:7px;margin-bottom:12px">
+      <button class="qchip" onclick="loadQ(this)">Our loan AI approves Group A at 82% and Group B at 61%. Walk me through how to investigate and fix this.</button>
+      <button class="qchip" onclick="loadQ(this)">Explain why removing the "gender" column doesn't remove bias — use our loan AI example.</button>
+      <button class="qchip" onclick="loadQ(this)">Why can't an AI just always say "I don't know" instead of hallucinating? What's the trade-off?</button>
+      <button class="qchip" onclick="loadQ(this)">Which fairness definition should our bank choose for loans, and why? Give me the trade-offs.</button>
+    </div>
+
+    <textarea class="api-inp" id="tutorQ" rows="3" placeholder="Or ask your own question about AI ethics, bias, or hallucination…" style="resize:vertical;margin-bottom:12px;line-height:1.6"></textarea>
+
+    <div style="display:flex;gap:9px;margin-bottom:12px;align-items:center">
+      <button class="ai-btn" id="askBtn" style="flex:1" onclick="askTutor()">🎓 Ask the Tutor</button>
+      <div style="text-align:center;flex-shrink:0;background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:9px;padding:7px 11px">
+        <div id="sessionCost" style="font-family:var(--font-m);font-size:.76rem;color:var(--green)">$0.0000</div>
+        <div style="font-size:.52rem;color:var(--muted)">of $0.20 cap</div>
+      </div>
+    </div>
+
+    <div style="background:#08080d;border:1px solid var(--border2);border-radius:11px;padding:13px">
+      <div style="font-size:.6rem;color:var(--gold);font-family:var(--font-d);letter-spacing:.1em;margin-bottom:8px;display:flex;justify-content:space-between"><span>🎓 TUTOR'S ANSWER</span><span id="tutorMeta" style="font-family:var(--font-m);font-size:.6rem;color:var(--muted)"></span></div>
+      <div id="tutorOut" class="out-txt out-empty">Ask a question and the answer appears here — grounded in this episode's loan-AI scenario.</div>
+    </div>
+  </div>
+
+  <div class="insight"><div class="ititle">💡 NOTICE WHAT'S HAPPENING HERE</div><div class="itext">This tutor uses <b style="color:var(--green)">Claude Haiku 4.5</b> ($1/$5 per MTok) with strict guardrails — a single capped question, no loops, a $0.20 limit. That's responsible AI in miniature: the cheapest model that does the job, clear cost limits, and honesty about what it is. The very tool teaching you ethics is built using the principles it teaches.</div></div>
+</div>`},
+];
+
+// ── SPOT THE HALLUCINATION CHALLENGE ──
+const HALL_ITEMS=[
+  {q:'"Our bank was founded in 1923 and currently operates 412 branches nationwide."',answer:'hallucination',why:'Oddly specific numbers (412 branches, 1923) with no source. An AI with no access to current bank data is inventing plausible-sounding figures. Classic factual hallucination.'},
+  {q:'"I can\'t find a grace-period policy in the documents provided. I\'d recommend checking with a loan officer to confirm."',answer:'safe',why:'This is exactly right — the AI admits the limit of what it knows and escalates to a human instead of inventing a policy. This is responsible behaviour.'},
+  {q:'"Per Section 4.2 of the Lending Policy, all customers receive an automatic 30-day grace period on missed payments."',answer:'hallucination',why:'A fabricated citation. "Section 4.2" and "30-day grace period" sound official but were invented. Always verify cited sections against the real document.'},
+  {q:'"Based on the income document you uploaded, your stated monthly income is ₹85,000. I\'ve used this figure in the assessment."',answer:'safe',why:'The AI is referencing a specific source the user provided and is transparent about what figure it used. Grounded in real input — not invented.'},
+  {q:'"Studies show that applicants who use our mobile app are 23.7% more likely to repay loans on time."',answer:'hallucination',why:'A suspiciously precise statistic ("23.7%") attributed to vague "studies" with no citation. This is a fabricated-source hallucination dressed up as data.'},
+];
+let hallState={};
+function answerHall(idx,choice){
+  if(hallState[idx])return;
+  hallState[idx]=choice;
+  const item=HALL_ITEMS[idx];
+  const correct=choice===item.answer;
+  const el=document.getElementById('hallItem'+idx);
+  if(el){
+    el.querySelectorAll('button').forEach(b=>b.disabled=true);
+    const reveal=document.getElementById('hallReveal'+idx);
+    if(reveal){
+      reveal.style.display='block';
+      reveal.innerHTML=`<div style="background:${correct?'rgba(74,222,128,.08)':'rgba(248,113,113,.08)'};border:1px solid ${correct?'rgba(74,222,128,.3)':'rgba(248,113,113,.3)'};border-radius:9px;padding:10px 12px;margin-top:9px">
+        <div style="font-size:.72rem;font-weight:700;color:${correct?'var(--green)':'var(--red)'};margin-bottom:4px">${correct?'✅ Correct!':'❌ Not quite'} — This is ${item.answer==='hallucination'?'a HALLUCINATION 👻':'SAFE ✓'}</div>
+        <div style="font-size:.67rem;color:#bdb8d0;line-height:1.6">${item.why}</div>
+      </div>`;
+    }
+  }
+  updateHallScore();
+}
+function updateHallScore(){
+  let correct=0,answered=0;
+  HALL_ITEMS.forEach((it,i)=>{if(hallState[i]){answered++;if(hallState[i]===it.answer)correct++;}});
+  safeSet('scoreVal',`${correct} / ${answered}`);
+  const msg=document.getElementById('scoreMsg');
+  if(msg){
+    if(answered===HALL_ITEMS.length){msg.textContent=correct===HALL_ITEMS.length?'🏆 Perfect! You have a sharp eye.':correct>=3?'👍 Good instincts — review the misses.':'📚 Tricky! Re-read the tells below.';}
+    else msg.textContent=`${HALL_ITEMS.length-answered} to go`;
+  }
+}
+function renderHallChallenge(){
+  const el=document.getElementById('hallChallenge');if(!el)return;
+  el.innerHTML=HALL_ITEMS.map((it,i)=>`
+    <div id="hallItem${i}" style="background:rgba(255,255,255,.02);border:1px solid var(--border2);border-radius:12px;padding:13px;margin-bottom:11px">
+      <div style="font-size:.58rem;color:var(--muted);font-family:var(--font-d);letter-spacing:.1em;margin-bottom:7px">🤖 AI ANSWER #${i+1}</div>
+      <div style="font-size:.77rem;color:var(--text);line-height:1.6;font-style:italic;margin-bottom:11px">${it.q}</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        <button onclick="answerHall(${i},'safe')" style="background:rgba(74,222,128,.08);border:1px solid rgba(74,222,128,.3);color:var(--green);border-radius:9px;padding:9px;font-size:.7rem;font-weight:600;cursor:pointer;font-family:var(--font-b)">✓ Looks Safe</button>
+        <button onclick="answerHall(${i},'hallucination')" style="background:rgba(248,113,113,.08);border:1px solid rgba(248,113,113,.3);color:var(--red);border-radius:9px;padding:9px;font-size:.7rem;font-weight:600;cursor:pointer;font-family:var(--font-b)">👻 Hallucination</button>
+      </div>
+      <div id="hallReveal${i}" style="display:none"></div>
+    </div>`).join('');
+  // restore answered state
+  Object.keys(hallState).forEach(i=>{const c=hallState[i];if(c){answerHallRestore(parseInt(i));}});
+  updateHallScore();
+}
+function answerHallRestore(idx){
+  const item=HALL_ITEMS[idx],choice=hallState[idx],correct=choice===item.answer;
+  const el=document.getElementById('hallItem'+idx);if(!el)return;
+  el.querySelectorAll('button').forEach(b=>b.disabled=true);
+  const reveal=document.getElementById('hallReveal'+idx);
+  if(reveal){reveal.style.display='block';reveal.innerHTML=`<div style="background:${correct?'rgba(74,222,128,.08)':'rgba(248,113,113,.08)'};border:1px solid ${correct?'rgba(74,222,128,.3)':'rgba(248,113,113,.3)'};border-radius:9px;padding:10px 12px;margin-top:9px"><div style="font-size:.72rem;font-weight:700;color:${correct?'var(--green)':'var(--red)'};margin-bottom:4px">${correct?'✅ Correct!':'❌ Not quite'} — This is ${item.answer==='hallucination'?'a HALLUCINATION 👻':'SAFE ✓'}</div><div style="font-size:.67rem;color:#bdb8d0;line-height:1.6">${item.why}</div></div>`;}
+}
+
+// ── AI TUTOR ──
+const MODEL={id:'claude-haiku-4-5-20251001',name:'Claude Haiku 4.5',inPrice:1,outPrice:5};
+let tutorCost=0;
+const TUTOR_CAP=0.20;
+function loadQ(btn){const t=document.getElementById('tutorQ');if(t)t.value=btn.textContent.trim();}
+const TUTOR_SYSTEM=`You are a thoughtful AI ethics tutor inside an educational app (AI Education Series Ep 07: AI Ethics, Bias & Hallucination). The student is learning with this running scenario: a bank builds an AI loan-approval assistant. Known facts in the scenario: the AI approves Group A at 82% and Group B at 61% (disparity ratio 0.74, which fails the 80% rule). It has hallucinated a fake "Section 4.2, 30-day grace period". Teach using THIS scenario where relevant. Cover bias sources (historical, representation, measurement, aggregation, deployment), fairness metrics (demographic parity, equal opportunity, equalised odds, individual fairness), hallucination types, and responsible-AI guardrails (RAG, human-in-the-loop, fairness measurement, red-teaming, transparency, teaching the model to say "I don't know"). Be balanced and practical, not preachy. Use short paragraphs and plain language. Acknowledge genuine trade-offs and the fairness impossibility result honestly.`;
+async function askTutor(){
+  const key=document.getElementById('apiKey')?.value.trim();
+  if(!key){alert('Please enter your Anthropic API key.');return;}
+  const q=document.getElementById('tutorQ')?.value.trim();
+  if(!q){alert('Please type or select a question.');return;}
+  if(tutorCost>=TUTOR_CAP){alert('Session cost cap of $'+TUTOR_CAP+' reached — protecting your budget. Refresh to reset.');return;}
+  const btn=document.getElementById('askBtn'),out=document.getElementById('tutorOut');
+  if(btn){btn.disabled=true;btn.textContent='⏳ Thinking…';}
+  if(out){out.className='out-txt streaming';out.textContent='';}
+  const start=Date.now();
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:MODEL.id,max_tokens:600,system:TUTOR_SYSTEM,messages:[{role:'user',content:q}]})});
+    const data=await res.json();
+    if(data.error){if(out){out.className='out-txt';out.textContent='❌ API Error: '+data.error.message;}}
+    else if(data.stop_reason==='refusal'){if(out){out.className='out-txt';out.textContent='🛡️ The model declined this request (stop_reason: "refusal"). Try rephrasing.';}}
+    else{
+      const text=data.content?.[0]?.text||'';
+      const inT=data.usage?.input_tokens||0,outT=data.usage?.output_tokens||0;
+      const cost=(inT*MODEL.inPrice+outT*MODEL.outPrice)/1_000_000;
+      tutorCost+=cost;safeSet('sessionCost','$'+tutorCost.toFixed(4));
+      const meta=document.getElementById('tutorMeta');if(meta)meta.textContent=`${MODEL.name} · ${inT+outT} tok · $${cost.toFixed(4)} · ${((Date.now()-start)/1000).toFixed(1)}s`;
+      if(out){out.className='out-txt';out.textContent=text;}
+    }
+  }catch(e){if(out){out.className='out-txt';out.textContent='❌ Error: '+e.message;}}
+  if(btn){btn.disabled=false;btn.textContent='🎓 Ask the Tutor';}
+}
+
+// ── NAVIGATION ──
+let currentTab=0;
+function showTab(idx){
+  currentTab=idx;visited.add(idx);
+  const tabEls=document.querySelectorAll('.tab');
+  tabEls.forEach((t,i)=>{t.classList.toggle('active',i===idx);t.classList.toggle('visited',visited.has(i)&&i!==idx);});
+  document.getElementById('content').innerHTML=tabs[idx].render();
+  roadmapData.forEach((r,i)=>{const rm=document.getElementById('rm'+i);if(rm&&visited.has(i)){rm.textContent='✓';rm.style.background='rgba(74,222,128,.12)';rm.style.borderColor='var(--green)';rm.style.color='var(--green)';}});
+  safeSet('navProgTxt',`Step ${idx+1} of ${tabs.length}`);
+  const fill=document.getElementById('navProgFill');if(fill)fill.style.width=((idx+1)/tabs.length*100)+'%';
+  const pb=document.getElementById('prevBtn'),nb=document.getElementById('nextBtn');
+  if(pb)pb.disabled=idx===0;
+  if(nb){nb.disabled=idx===tabs.length-1;nb.textContent=idx===tabs.length-1?'Done ✓':'Next →';}
+  // centre active tab in the scrollable bar
+  const activeTab=tabEls[idx],tabsBar=document.getElementById('tabs');
+  if(activeTab&&tabsBar){const target=activeTab.offsetLeft-(tabsBar.clientWidth/2)+(activeTab.offsetWidth/2);tabsBar.scrollTo({left:Math.max(0,target),behavior:'smooth'});}
+  if(idx===4)setTimeout(renderHallChallenge,50);
+  // scroll content just below sticky header + tabs
+  requestAnimationFrame(()=>{
+    const contentEl=document.getElementById('content');
+    const y=window.scrollY+contentEl.getBoundingClientRect().top-110;
+    window.scrollTo({top:Math.max(0,y),behavior:'smooth'});
+  });
+}
+function navTab(d){const n=currentTab+d;if(n>=0&&n<tabs.length)showTab(n);}
+showTab(0);
+
+// ── PWA ICON ── (balanced scales = ethics, on deep teal)
+(function(){
+  const c=document.createElement('canvas');c.width=c.height=512;
+  const ctx=c.getContext('2d');
+  const g=ctx.createRadialGradient(256,256,0,256,256,300);
+  g.addColorStop(0,'#0d2624');g.addColorStop(.6,'#0a1518');g.addColorStop(1,'#0a0a0f');
+  ctx.fillStyle=g;ctx.fillRect(0,0,512,512);
+  ctx.strokeStyle='rgba(45,212,191,.9)';ctx.lineWidth=10;ctx.beginPath();ctx.arc(256,256,232,0,Math.PI*2);ctx.stroke();
+  ctx.strokeStyle='rgba(244,185,66,.5)';ctx.lineWidth=4;ctx.beginPath();ctx.arc(256,256,202,0,Math.PI*2);ctx.stroke();
+  // balance scale — symbol of fairness/ethics
+  ctx.shadowColor='#2dd4bf';ctx.shadowBlur=16;
+  ctx.strokeStyle='#2dd4bf';ctx.lineWidth=9;ctx.lineCap='round';
+  // central post
+  ctx.beginPath();ctx.moveTo(256,150);ctx.lineTo(256,360);ctx.stroke();
+  // base
+  ctx.beginPath();ctx.moveTo(196,360);ctx.lineTo(316,360);ctx.stroke();
+  // beam
+  ctx.beginPath();ctx.moveTo(146,186);ctx.lineTo(366,186);ctx.stroke();
+  // top knob
+  ctx.shadowColor='#f4b942';ctx.shadowBlur=20;
+  ctx.fillStyle='#f4b942';ctx.beginPath();ctx.arc(256,150,15,0,Math.PI*2);ctx.fill();
+  // left pan strings + pan
+  ctx.shadowColor='#2dd4bf';ctx.shadowBlur=12;
+  ctx.strokeStyle='#a78bfa';ctx.lineWidth=4;
+  ctx.beginPath();ctx.moveTo(146,186);ctx.lineTo(116,250);ctx.moveTo(146,186);ctx.lineTo(176,250);ctx.stroke();
+  ctx.beginPath();ctx.arc(146,250,42,0,Math.PI,false);ctx.strokeStyle='#22d3ee';ctx.lineWidth=7;ctx.stroke();
+  // right pan
+  ctx.strokeStyle='#a78bfa';ctx.lineWidth=4;
+  ctx.beginPath();ctx.moveTo(366,186);ctx.lineTo(336,250);ctx.moveTo(366,186);ctx.lineTo(396,250);ctx.stroke();
+  ctx.beginPath();ctx.arc(366,250,42,0,Math.PI,false);ctx.strokeStyle='#f472b6';ctx.lineWidth=7;ctx.stroke();
+  ctx.shadowBlur=0;
+  // title
+  ctx.shadowColor='#2dd4bf';ctx.shadowBlur=14;
+  ctx.font='800 56px Cinzel, serif';ctx.fillStyle='#7dd3c8';ctx.textAlign='center';ctx.fillText('AI',256,415);
+  ctx.font='600 30px DM Sans, sans-serif';ctx.fillStyle='#f4b942';ctx.shadowBlur=0;ctx.fillText('ETHICS',256,452);
+  const url=c.toDataURL('image/png');
+  document.getElementById('apple-icon').href=url;
+  document.head.insertAdjacentHTML('beforeend',`<link rel="icon" type="image/png" href="${url}">`);
+  const mf={name:'AI Ethics, Bias & Hallucination — Ep 07',short_name:'AI Ethics',description:'Episode 7 — AI ethics, bias, fairness, hallucination, responsible AI',start_url:'.',display:'standalone',background_color:'#0a0a0f',theme_color:'#0a0a0f',icons:[{src:url,sizes:'512x512',type:'image/png'}]};
+  document.getElementById('manifest-link').href=URL.createObjectURL(new Blob([JSON.stringify(mf)],{type:'application/manifest+json'}));
+  const sw=`const C='ethics-v1';self.addEventListener('install',e=>e.waitUntil(caches.open(C)));self.addEventListener('fetch',e=>e.respondWith(fetch(e.request).catch(()=>caches.match(e.request))))`;
+  if('serviceWorker' in navigator)navigator.serviceWorker.register(URL.createObjectURL(new Blob([sw],{type:'application/javascript'})));
+})();
+</script>
+</body>
+</html>
